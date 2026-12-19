@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PropEase</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6f8;
+  --white:#ffffff;
+  --surf:#eef0f4;
+  --surf2:#e4e7ed;
+  --ink:#1a1d23;
+  --ink2:#3d4452;
+  --ink3:#7c8498;
+  --ink4:#b0b8c8;
+  --border:#dde1ea;
+  --border2:#c8cdd8;
+  --blue:#3b6cf4;
+  --blue2:#2d57d4;
+  --blue-bg:#eef2fe;
+  --blue-bd:#c4d0fa;
+  --green:#1a9e6e;
+  --green-bg:#eaf7f2;
+  --green-bd:#a8dfc9;
+  --red:#d04545;
+  --red-bg:#fdf0f0;
+  --red-bd:#f0bfbf;
+  --amber:#b87a1a;
+  --amber-bg:#fdf6e8;
+  --amber-bd:#e8d090;
+  --violet-bg:#f2f0fd;
+  --r:8px; --r2:12px;
+  --sh:0 1px 4px rgba(26,29,35,.07);
+  --sh2:0 4px 16px rgba(26,29,35,.1);
+  --sh3:0 16px 48px rgba(26,29,35,.13);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-track{background:transparent;} ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+.page{display:none;min-height:100vh;flex-direction:column;} .page.active{display:flex;}
+
+#toast{position:fixed;bottom:22px;right:22px;padding:11px 17px;border-radius:9px;font-size:.83rem;font-weight:600;z-index:9999;opacity:0;transform:translateY(8px);transition:all .25s ease;pointer-events:none;max-width:300px;box-shadow:var(--sh3);}
+#toast.show{opacity:1;transform:none;}
+#toast.ok{background:#1a5c42;color:#fff;} #toast.err{background:#7a1f1f;color:#fff;} #toast.info{background:var(--ink);color:#fff;}
+
+.ov{display:none;position:fixed;inset:0;background:rgba(26,29,35,.45);z-index:500;align-items:center;justify-content:center;padding:14px;}
+.ov.open{display:flex;}
+.modal{background:var(--white);border-radius:var(--r2);padding:26px;width:100%;max-width:500px;max-height:92vh;overflow-y:auto;box-shadow:var(--sh3);animation:pop .2s ease;border:1px solid var(--border);}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+.mhead h3{font-size:1rem;font-weight:700;color:var(--ink);}
+.mx{width:28px;height:28px;border-radius:6px;background:var(--surf);border:1px solid var(--border);color:var(--ink3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;transition:.15s;}
+.mx:hover{background:var(--surf2);color:var(--ink);}
+
+/* AUTH */
+#auth-page{align-items:center;justify-content:center;background:var(--bg);}
+.auth-wrap{width:100%;max-width:400px;padding:20px;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.auth-brand{text-align:center;margin-bottom:22px;}
+.auth-logo{width:52px;height:52px;margin:0 auto 13px;background:var(--blue);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 6px 20px rgba(59,108,244,.3);}
+.auth-brand h1{font-size:1.6rem;font-weight:700;color:var(--ink);letter-spacing:-.3px;}
+.auth-brand p{color:var(--ink3);font-size:.82rem;margin-top:3px;}
+.auth-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r2);padding:26px;box-shadow:var(--sh2);}
+.role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--surf);border-radius:8px;padding:3px;margin-bottom:20px;border:1px solid var(--border);}
+.rtab{padding:8px;border:none;border-radius:6px;background:transparent;font-family:'Inter',sans-serif;font-size:.83rem;font-weight:600;cursor:pointer;color:var(--ink3);transition:all .18s;}
+.rtab.on{background:var(--white);color:var(--blue);box-shadow:var(--sh);font-weight:700;}
+.auth-switch{text-align:center;margin-top:14px;font-size:.8rem;color:var(--ink3);}
+.auth-switch a{color:var(--blue);text-decoration:none;font-weight:600;cursor:pointer;}
+
+/* FORMS */
+.fg{margin-bottom:13px;}
+.fg label{display:block;font-size:.7rem;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);font-family:'Inter',sans-serif;font-size:.875rem;color:var(--ink);outline:none;transition:border .18s,box-shadow .18s;}
+.fg input::placeholder{color:var(--ink4);}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--blue);background:var(--white);box-shadow:0 0 0 3px rgba(59,108,244,.08);}
+.fg select option{background:var(--white);}
+.fg textarea{resize:vertical;min-height:68px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* BUTTONS */
+.btn{padding:9px 16px;border:none;border-radius:var(--r);font-family:'Inter',sans-serif;font-size:.83rem;font-weight:600;cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:6px;justify-content:center;text-decoration:none;}
+.btn-primary{background:var(--blue);color:#fff;} .btn-primary:hover{background:var(--blue2);transform:translateY(-1px);box-shadow:0 4px 14px rgba(59,108,244,.3);}
+.btn-green{background:var(--green);color:#fff;} .btn-green:hover{background:#148058;transform:translateY(-1px);}
+.btn-red{background:var(--red);color:#fff;} .btn-red:hover{background:#b83838;}
+.btn-ghost{background:var(--white);color:var(--ink2);border:1.5px solid var(--border);} .btn-ghost:hover{border-color:var(--border2);background:var(--surf);}
+.btn-full{width:100%;padding:11px;} .btn-sm{padding:6px 12px;font-size:.78rem;}
+
+/* NAV */
+.topnav{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:56px;background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;box-shadow:var(--sh);}
+.nav-left{display:flex;align-items:center;gap:10px;}
+.nav-ico{width:30px;height:30px;background:var(--blue);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+.nav-title{font-size:1rem;font-weight:700;color:var(--ink);}
+.nav-pill{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd);font-size:.63rem;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px;}
+.nav-right{display:flex;align-items:center;gap:7px;}
+.nav-user{font-size:.8rem;font-weight:500;color:var(--ink3);}
+.notif-btn{position:relative;background:var(--surf);border:1px solid var(--border);color:var(--ink3);width:32px;height:32px;border-radius:var(--r);cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.notif-btn:hover{background:var(--surf2);}
+.ndot{position:absolute;top:5px;right:5px;width:6px;height:6px;background:var(--red);border-radius:50%;border:1.5px solid var(--white);}
+
+/* ALERTS */
+.alert-bar{display:flex;align-items:center;gap:9px;padding:9px 24px;font-size:.82rem;font-weight:500;}
+.alert-bar.warn{background:var(--red-bg);border-bottom:1px solid var(--red-bd);color:#8b2e2e;}
+.alert-bar.due{background:var(--amber-bg);border-bottom:1px solid var(--amber-bd);color:#7a5012;}
+.ax{margin-left:auto;background:transparent;border:none;color:inherit;opacity:.4;cursor:pointer;font-size:.85rem;padding:2px 5px;border-radius:4px;}
+.ax:hover{opacity:.8;}
+
+/* DASH */
+.dash{flex:1;padding:22px 24px;max-width:1120px;margin:0 auto;width:100%;}
+.ph{margin-bottom:20px;}
+.ph h2{font-size:1.25rem;font-weight:700;color:var(--ink);}
+.ph p{color:var(--ink3);font-size:.82rem;margin-top:2px;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:24px;}
+.stat{background:var(--white);border:1px solid var(--border);border-radius:var(--r2);padding:18px;transition:box-shadow .2s;box-shadow:var(--sh);}
+.stat:hover{box-shadow:var(--sh2);}
+.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.stat-ico{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.s1 .stat-ico{background:var(--blue-bg);}
+.s2 .stat-ico{background:var(--violet-bg);}
+.s3 .stat-ico{background:var(--green-bg);}
+.s4 .stat-ico{background:var(--amber-bg);}
+.stat-badge{font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:20px;}
+.up{background:var(--green-bg);color:var(--green);}
+.dn{background:var(--red-bg);color:var(--red);}
+.sl{font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--ink3);margin-bottom:3px;}
+.sv{font-size:1.75rem;font-weight:700;color:var(--ink);letter-spacing:-.5px;}
+.ss{font-size:.72rem;color:var(--ink4);margin-top:2px;}
+
+/* SECTION */
+.sec{margin-bottom:24px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.sec-title{font-size:.9rem;font-weight:700;color:var(--ink);}
+
+/* PROPERTY CARDS */
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;}
+.pcard{background:var(--white);border:1px solid var(--border);border-radius:var(--r2);padding:18px;transition:box-shadow .18s;box-shadow:var(--sh);}
+.pcard:hover{box-shadow:var(--sh2);}
+.pc-tag{display:inline-flex;align-items:center;font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd);margin-bottom:9px;text-transform:uppercase;letter-spacing:.3px;}
+.pc-flat{font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:1px;}
+.pc-sub{font-size:.78rem;color:var(--ink3);margin-bottom:10px;}
+.pc-row{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:5px;gap:8px;}
+.pk{color:var(--ink3);font-weight:500;}
+.pv{color:var(--ink2);font-weight:600;text-align:right;}
+.pc-div{height:1px;background:var(--border);margin:10px 0;}
+.pc-acts{display:flex;gap:6px;}
+
+/* TABLE */
+.twrap{background:var(--white);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;overflow-x:auto;box-shadow:var(--sh);}
+table{width:100%;border-collapse:collapse;min-width:680px;}
+thead tr{background:var(--ink);}
+th{padding:11px 14px;text-align:left;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:rgba(245,246,248,.55);}
+td{padding:13px 14px;font-size:.845rem;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:var(--bg);}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:700;}
+.badge.paid{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);}
+.badge.unpaid{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);}
+
+/* ICON BTNS */
+.ibtn{width:30px;height:30px;border-radius:6px;border:none;display:flex;align-items:center;justify-content:center;font-size:.85rem;cursor:pointer;transition:.15s;text-decoration:none;}
+.ibtn.call{background:#edf7ee;color:#1a6e2e;} .ibtn.call:hover{background:#d4efd6;}
+.ibtn.wa{background:#edf7ee;color:#1a6e2e;} .ibtn.wa:hover{background:#d4efd6;}
+.ibtn.edit{background:var(--blue-bg);color:var(--blue);} .ibtn.edit:hover{background:var(--blue-bd);}
+.ibtn.del{background:var(--red-bg);color:var(--red);} .ibtn.del:hover{background:var(--red-bd);}
+.ibtn.money{background:var(--green-bg);color:var(--green);} .ibtn.money:hover{background:var(--green-bd);}
+.ibtns{display:flex;gap:4px;}
+
+/* TENANT HERO */
+.t-hero{padding:24px 26px;background:var(--ink);position:relative;overflow:hidden;}
+.t-hero h2{font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:3px;}
+.t-hero p{color:rgba(255,255,255,.4);font-size:.82rem;}
+
+/* INFO CARDS */
+.icard{background:var(--white);border:1px solid var(--border);border-radius:var(--r2);padding:20px;margin-bottom:14px;box-shadow:var(--sh);}
+.icard h4{font-size:.83rem;font-weight:700;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:7px;padding-bottom:11px;border-bottom:1px solid var(--border);}
+.igrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;}
+.il{font-size:.65rem;text-transform:uppercase;letter-spacing:.6px;color:var(--ink4);font-weight:600;margin-bottom:3px;}
+.iv{font-size:.875rem;font-weight:600;color:var(--ink);}
+
+/* INVITE BOX */
+.invite-box{background:var(--ink);border-radius:var(--r2);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;box-shadow:var(--sh2);}
+.inv-code{font-size:1.4rem;font-weight:700;color:#fff;letter-spacing:2px;}
+.inv-label{font-size:.7rem;color:rgba(255,255,255,.35);margin-top:2px;}
+.copy-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.85);padding:6px 12px;border-radius:7px;font-size:.75rem;cursor:pointer;transition:.18s;font-family:'Inter',sans-serif;font-weight:600;white-space:nowrap;}
+.copy-btn:hover{background:rgba(255,255,255,.18);}
+
+/* RENT CARDS */
+.rent-card{border-radius:var(--r2);padding:18px;margin-bottom:14px;border:1px solid transparent;}
+.rent-card.paid-c{background:var(--green-bg);border-color:var(--green-bd);}
+.rent-card.unpaid-c{background:var(--amber-bg);border-color:var(--amber-bd);}
+.rent-card h4{font-size:.92rem;font-weight:700;margin-bottom:4px;}
+.pay-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+.payopt{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:15px 12px;text-align:center;cursor:pointer;transition:all .18s;box-shadow:var(--sh);}
+.payopt:hover{border-color:var(--blue);box-shadow:var(--sh2);}
+.poi{font-size:1.6rem;margin-bottom:6px;}
+.pol{font-weight:700;font-size:.83rem;color:var(--ink);}
+.pos{font-size:.72rem;color:var(--ink4);margin-top:2px;}
+
+/* PAY MODAL */
+.amt-display{background:var(--ink);border-radius:10px;padding:20px;text-align:center;margin-bottom:14px;}
+.al{font-size:.65rem;color:rgba(245,246,248,.35);font-weight:600;text-transform:uppercase;letter-spacing:.7px;}
+.av{font-size:2.2rem;font-weight:700;color:#fff;margin-top:5px;letter-spacing:-.5px;}
+.upi-entry{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.upi-entry-left .upi-lbl{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-bottom:3px;}
+.upi-entry-left .upi-val{font-size:.95rem;font-weight:700;color:var(--ink);}
+.bank-box{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin:10px 0;}
+.brow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:.845rem;}
+.brow:last-child{border-bottom:none;}
+.brow span:first-child{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--ink4);}
+.brow span:last-child{font-weight:600;color:var(--ink);}
+.divider{height:1px;background:var(--border);margin:14px 0;}
+
+/* NOTIFS */
+.nitem{padding:12px 0;border-bottom:1px solid var(--border);}
+.nitem:last-child{border-bottom:none;}
+.nitem.unread{padding-left:12px;border-left:2px solid var(--blue);margin-left:-12px;}
+.nmsg{font-size:.845rem;color:var(--ink);font-weight:500;line-height:1.5;}
+.ntime{color:var(--ink4);font-size:.7rem;margin-top:2px;}
+
+.empty{text-align:center;padding:44px 20px;color:var(--ink4);}
+.empty .ei{font-size:2.5rem;margin-bottom:8px;opacity:.18;}
+.empty p{font-size:.845rem;line-height:1.7;}
+.no-lease-box{background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:var(--r2);padding:26px;text-align:center;}
+.no-lease-box .nl-icon{font-size:2.2rem;margin-bottom:10px;}
+.no-lease-box p{color:var(--ink2);font-size:.875rem;line-height:1.7;}
+.chip{display:inline-flex;align-items:center;background:var(--surf);border:1px solid var(--border);border-radius:5px;padding:2px 7px;font-size:.7rem;font-weight:600;color:var(--ink3);}
+.hint{background:var(--blue-bg);border:1px solid var(--blue-bd);border-radius:8px;padding:11px 13px;margin-bottom:16px;font-size:.82rem;color:#2a4db8;line-height:1.6;}
+.ctx-row{display:flex;align-items:center;gap:9px;padding:11px;background:var(--surf);border-radius:9px;margin-bottom:14px;}
+.ctx-ico{width:32px;height:32px;border-radius:8px;background:var(--white);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
+.ctx-name{font-weight:700;font-size:.875rem;}
+.ctx-sub{font-size:.72rem;color:var(--ink3);margin-top:1px;}
+
+/* UPI MANAGER */
+.upi-row-wrap{display:flex;flex-direction:column;gap:7px;margin-bottom:8px;}
+.upi-row{display:flex;gap:7px;align-items:center;}
+.upi-inp{flex:1;padding:9px 11px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);font-family:'Inter',sans-serif;font-size:.845rem;color:var(--ink);outline:none;transition:border .18s;}
+.upi-inp:focus{border-color:var(--blue);background:var(--white);}
+.upi-inp.lbl{width:130px;flex:none;}
+.del-upi{width:28px;height:28px;border-radius:6px;background:var(--red-bg);border:1px solid var(--red-bd);color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0;transition:.15s;}
+.del-upi:hover{background:var(--red-bd);}
+.upi-col-labels{display:flex;gap:7px;margin-bottom:4px;padding:0 2px;}
+.upi-col-labels span{font-size:.65rem;font-weight:600;color:var(--ink4);text-transform:uppercase;letter-spacing:.5px;}
+.upi-col-labels .cl1{flex:1;}
+.upi-col-labels .cl2{width:130px;}
+
+@media(max-width:620px){
+  .frow{grid-template-columns:1fr;}
+  .dash{padding:14px 14px;}
+  .topnav{padding:0 14px;}
+  .t-hero{padding:18px 16px;}
+  .stats{grid-template-columns:1fr 1fr;}
+  .pay-opts{grid-template-columns:1fr;}
+  .modal{padding:18px;}
+  .nav-user{display:none;}
+  .pcards{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- AUTH -->
+<div id="auth-page" class="page active">
+  <div class="auth-wrap">
+    <div class="auth-brand">
+      <div class="auth-logo">🏢</div>
+      <h1>PropEase</h1>
+      <p>Property management made simple</p>
+    </div>
+    <div class="auth-card">
+      <div class="role-tabs">
+        <button class="rtab on" onclick="setRole('owner')">🔑 Owner</button>
+        <button class="rtab" onclick="setRole('tenant')">🏠 Tenant</button>
+      </div>
+      <div id="login-form">
+        <div class="fg"><label>Email</label><input type="email" id="l-email" placeholder="you@email.com"/></div>
+        <div class="fg"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••"/></div>
+        <button class="btn btn-primary btn-full" onclick="doLogin()">Sign In →</button>
+        <div class="auth-switch">No account? <a onclick="showReg()">Register here</a></div>
+      </div>
+      <div id="reg-form" style="display:none">
+        <div class="fg"><label>Full Name *</label><input type="text" id="r-name" placeholder="Your name"/></div>
+        <div class="fg">
+          <label>Phone</label>
+          <div style="display:flex;gap:7px;align-items:stretch">
+            <select id="r-country" style="width:130px;padding:9px 8px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);font-family:'Inter',sans-serif;font-size:.83rem;color:var(--ink);outline:none;transition:border .18s;flex-shrink:0">
+              <option value="+91">🇮🇳 +91</option>
+              <option value="+1">🇺🇸 +1</option>
+              <option value="+44">🇬🇧 +44</option>
+              <option value="+61">🇦🇺 +61</option>
+              <option value="+971">🇦🇪 +971</option>
+              <option value="+65">🇸🇬 +65</option>
+              <option value="+60">🇲🇾 +60</option>
+              <option value="+92">🇵🇰 +92</option>
+              <option value="+880">🇧🇩 +880</option>
+              <option value="+94">🇱🇰 +94</option>
+              <option value="+977">🇳🇵 +977</option>
+              <option value="+966">🇸🇦 +966</option>
+              <option value="+49">🇩🇪 +49</option>
+              <option value="+33">🇫🇷 +33</option>
+              <option value="+81">🇯🇵 +81</option>
+              <option value="+86">🇨🇳 +86</option>
+              <option value="+55">🇧🇷 +55</option>
+              <option value="+27">🇿🇦 +27</option>
+              <option value="+234">🇳🇬 +234</option>
+              <option value="+254">🇰🇪 +254</option>
+            </select>
+            <input type="tel" id="r-phone" placeholder="9876543210" style="flex:1;padding:9px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);font-family:'Inter',sans-serif;font-size:.875rem;color:var(--ink);outline:none;transition:border .18s,box-shadow .18s"/>
+          </div>
+        </div>
+        <div class="fg"><label>Email *</label><input type="email" id="r-email" placeholder="you@email.com"/></div>
+        <div class="fg"><label>Password *</label><input type="password" id="r-pass" placeholder="Min. 6 characters"/></div>
+        <button class="btn btn-primary btn-full" onclick="doRegister()">Create Account →</button>
+        <div class="auth-switch">Already registered? <a onclick="showLogin()">Sign in</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OWNER DASHBOARD -->
+<div id="owner-page" class="page">
+  <div id="o-alerts"></div>
+  <nav class="topnav">
+    <div class="nav-left">
+      <div class="nav-ico">🏢</div>
+      <span class="nav-title">PropEase</span>
+      <span class="nav-pill">Owner</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-user" id="o-nav-name"></span>
+      <button class="notif-btn" onclick="openNotifs()">🔔<span class="ndot" id="o-ndot" style="display:none"></span></button>
+      <button class="btn btn-ghost btn-sm" onclick="openEditProfile()">👤 Profile</button>
+      <button class="btn btn-ghost btn-sm" onclick="openOwnerTxnHistory()">📋 Transactions</button>
+      <button class="btn btn-ghost btn-sm" onclick="openPaymentDetails()">⚙️ Payment Info</button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+  <div class="dash">
+    <div class="ph"><h2 id="o-greeting">Welcome!</h2><p>Your portfolio overview</p></div>
+    <div class="stats" id="o-stats"></div>
+    <div class="sec">
+      <div class="sec-head">
+        <span class="sec-title">Properties</span>
+        <button class="btn btn-primary btn-sm" onclick="openAddProp()">+ Add Property</button>
+      </div>
+      <div class="pcards" id="o-props"></div>
+    </div>
+    <div class="sec">
+      <div class="sec-head">
+        <span class="sec-title">Tenants & Leases</span>
+        <div style="display:flex;gap:7px">
+          <button class="btn btn-ghost btn-sm" onclick="openLinkTenant()">🔗 Link Tenant</button>
+          <button class="btn btn-primary btn-sm" onclick="openCreateLease()">+ Create Lease</button>
+        </div>
+      </div>
+      <div class="twrap">
+        <table>
+          <thead><tr><th>Tenant</th><th>Property</th><th>Move-in</th><th>Rent/mo</th><th>Security</th><th>Status</th><th>Due Day</th><th>Actions</th></tr></thead>
+          <tbody id="o-leases"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TENANT DASHBOARD -->
+<div id="tenant-page" class="page">
+  <div id="t-alerts"></div>
+  <nav class="topnav">
+    <div class="nav-left">
+      <div class="nav-ico">🏠</div>
+      <span class="nav-title">PropEase</span>
+      <span class="nav-pill">Tenant</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-user" id="t-nav-name"></span>
+      <button class="notif-btn" onclick="openNotifs()">🔔<span class="ndot" id="t-ndot" style="display:none"></span></button>
+      <button class="btn btn-ghost btn-sm" onclick="openEditProfile()">👤 Profile</button>
+      <button class="btn btn-ghost btn-sm" onclick="openTxnHistory()">📋 Transactions</button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+  <div class="t-hero">
+    <h2 id="t-welcome">Welcome!</h2>
+    <p id="t-sub">Your property details below</p>
+  </div>
+  <div class="dash" id="t-dash-body"></div>
+</div>
+
+<!-- MODALS -->
+<div class="ov" id="notif-modal">
+  <div class="modal"><div class="mhead"><h3>Notifications</h3><button class="mx" onclick="closeModal('notif-modal')">✕</button></div><div id="notif-list"></div></div>
+</div>
+
+<div class="ov" id="prop-modal">
+  <div class="modal">
+    <div class="mhead"><h3 id="prop-modal-title">Add Property</h3><button class="mx" onclick="closeModal('prop-modal')">✕</button></div>
+    <div class="frow">
+      <div class="fg"><label>Flat / Unit *</label><input type="text" id="p-flat" placeholder="e.g. A-201"/></div>
+      <div class="fg"><label>Block / Floor</label><input type="text" id="p-block" placeholder="2nd Floor"/></div>
+    </div>
+    <div class="fg"><label>Address</label><input type="text" id="p-addr" placeholder="Building, street, city"/></div>
+    <div class="fg"><label>Number of Units</label><input type="number" id="p-units" min="1" value="1"/></div>
+    <div class="fg"><label>Description</label><textarea id="p-desc" placeholder="2BHK, 900 sqft, furnished…"></textarea></div>
+    <div style="display:flex;gap:9px;margin-top:6px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('prop-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveProp()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="link-modal">
+  <div class="modal">
+    <div class="mhead"><h3>Link a Tenant</h3><button class="mx" onclick="closeModal('link-modal')">✕</button></div>
+    <div class="hint">Ask your tenant to register as a Tenant, then share their <strong>Invite Code</strong> with you.</div>
+    <div class="fg"><label>Tenant Invite Code *</label>
+      <input type="text" id="lt-code" placeholder="INV-XXXXXX" style="text-transform:uppercase;letter-spacing:2px;font-size:1rem;font-weight:700;text-align:center;"/>
+    </div>
+    <div id="lt-preview" style="display:none;margin-top:9px;padding:10px 13px;background:var(--green-bg);border:1px solid var(--green-bd);border-radius:8px;font-size:.845rem;color:var(--green);font-weight:600;"></div>
+    <div style="display:flex;gap:9px;margin-top:13px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('link-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="doLinkTenant()">Link Tenant</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="lease-modal">
+  <div class="modal">
+    <div class="mhead"><h3>Create Lease</h3><button class="mx" onclick="closeModal('lease-modal')">✕</button></div>
+    <div class="fg"><label>Tenant *</label><select id="cl-tenant"><option value="">— select —</option></select></div>
+    <div class="fg"><label>Property *</label><select id="cl-prop"><option value="">— select —</option></select></div>
+    <div class="frow">
+      <div class="fg"><label>Monthly Rent (₹) *</label><input type="number" id="cl-rent" placeholder="12000"/></div>
+      <div class="fg"><label>Security Deposit (₹)</label><input type="number" id="cl-dep" placeholder="24000"/></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Move-in Date *</label><input type="date" id="cl-movein"/></div>
+      <div class="fg"><label>Rent Due Day (1–28)</label><input type="number" id="cl-dueday" min="1" max="28" value="5"/></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Deposit Status</label><select id="cl-dep-status"><option value="pending">Pending</option><option value="paid">Paid</option></select></div>
+      <div class="fg"><label>Rent Status</label><select id="cl-rent-status"><option value="unpaid">Unpaid</option><option value="paid">Paid</option></select></div>
+    </div>
+    <div class="fg" style="margin-top:4px">
+      <label>Lease Document <span style="font-weight:400;text-transform:none;font-size:.7rem;color:var(--ink4)">(optional — PDF or image)</span></label>
+      <div id="cl-doc-drop" onclick="gid('cl-doc-file').click()" style="border:2px dashed var(--border);border-radius:var(--r);padding:18px;text-align:center;cursor:pointer;transition:border .18s;background:var(--bg)">
+        <div style="font-size:1.5rem;margin-bottom:4px">📄</div>
+        <div style="font-size:.82rem;color:var(--ink3);font-weight:500">Click to attach lease agreement</div>
+        <div style="font-size:.72rem;color:var(--ink4);margin-top:3px">PDF, JPG, PNG — max 10MB</div>
+      </div>
+      <input type="file" id="cl-doc-file" accept=".pdf,image/*" style="display:none" onchange="previewLeaseDoc(this)"/>
+      <div id="cl-doc-preview" style="display:none;margin-top:8px;padding:10px 13px;background:var(--green-bg);border:1px solid var(--green-bd);border-radius:var(--r);display:none;align-items:center;justify-content:space-between;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px"><span style="font-size:1.1rem">📎</span><span id="cl-doc-name" style="font-size:.82rem;font-weight:600;color:var(--green)"></span></div>
+        <button onclick="clearLeaseDoc()" style="background:transparent;border:none;color:var(--red);font-size:.78rem;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap">✕ Remove</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:9px;margin-top:6px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('lease-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveLease()">Create Lease</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="markpaid-modal">
+  <div class="modal"><div class="mhead"><h3>Update Rent Status</h3><button class="mx" onclick="closeModal('markpaid-modal')">✕</button></div><div id="markpaid-body"></div></div>
+</div>
+
+<div class="ov" id="pay-modal">
+  <div class="modal"><div class="mhead"><h3 id="pay-title">Pay Rent</h3><button class="mx" onclick="closeModal('pay-modal')">✕</button></div><div id="pay-body"></div></div>
+</div>
+
+<div class="ov" id="payinfo-modal">
+  <div class="modal" style="max-width:520px">
+    <div class="mhead"><h3>Payment Details</h3><button class="mx" onclick="closeModal('payinfo-modal')">✕</button></div>
+    <div class="hint">Add your UPI IDs and bank details so tenants know where to send rent.</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <label style="font-size:.7rem;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px">UPI IDs</label>
+      <button class="btn btn-ghost btn-sm" onclick="addUpiRow('','')">+ Add UPI</button>
+    </div>
+    <div class="upi-col-labels"><span class="cl1">UPI ID</span><span class="cl2">Label (optional)</span></div>
+    <div class="upi-row-wrap" id="upi-rows"></div>
+    <div class="divider"></div>
+    <p style="font-size:.7rem;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:11px">Bank Account</p>
+    <div class="frow">
+      <div class="fg"><label>Bank Name</label><input type="text" id="pi-bank" placeholder="e.g. HDFC Bank"/></div>
+      <div class="fg"><label>Account Number</label><input type="text" id="pi-acc" placeholder="Account number"/></div>
+    </div>
+    <div class="fg"><label>IFSC Code</label><input type="text" id="pi-ifsc" placeholder="e.g. HDFC0001234"/></div>
+    <div style="display:flex;gap:9px;margin-top:6px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('payinfo-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="savePaymentInfo()">Save Details</button>
+    </div>
+  </div>
+</div>
+
+<!-- LEASE DOCUMENT MODAL (view / upload for existing lease) -->
+<div class="ov" id="leasedoc-modal">
+  <div class="modal" style="max-width:480px">
+    <div class="mhead"><h3 id="leasedoc-title">📄 Lease Document</h3><button class="mx" onclick="closeModal('leasedoc-modal')">✕</button></div>
+    <div id="leasedoc-body"></div>
+  </div>
+</div>
+
+<!-- SCREENSHOT UPLOAD MODAL -->
+<div class="ov" id="screenshot-modal">
+  <div class="modal" style="max-width:480px">
+    <div class="mhead"><h3>📎 Upload Payment Screenshot</h3><button class="mx" onclick="closeModal('screenshot-modal')">✕</button></div>
+    <div class="hint">Upload a screenshot of your payment as proof. Your owner will be notified.</div>
+    <div class="fg">
+      <label>Rent Month *</label>
+      <select id="ss-month">
+        <option value="">— Select month —</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>Amount Paid (₹) *</label>
+      <input type="number" id="ss-amount" placeholder="e.g. 12000"/>
+    </div>
+    <div class="fg">
+      <label>Payment Method</label>
+      <select id="ss-method">
+        <option value="upi">UPI</option>
+        <option value="bank_transfer">Bank Transfer</option>
+        <option value="cash">Cash</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>Payment Screenshot *</label>
+      <div id="ss-drop" onclick="gid('ss-file').click()" style="border:2px dashed var(--border);border-radius:var(--r);padding:24px;text-align:center;cursor:pointer;transition:border .18s;background:var(--bg)">
+        <div style="font-size:1.8rem;margin-bottom:6px">📷</div>
+        <div style="font-size:.82rem;color:var(--ink3);font-weight:500">Click to select image</div>
+        <div style="font-size:.72rem;color:var(--ink4);margin-top:3px">JPG, PNG, WebP supported</div>
+      </div>
+      <input type="file" id="ss-file" accept="image/*" style="display:none" onchange="previewScreenshot(this)"/>
+      <div id="ss-preview" style="display:none;margin-top:10px;text-align:center">
+        <img id="ss-img" style="max-width:100%;max-height:200px;border-radius:var(--r);border:1px solid var(--border);"/>
+        <button onclick="clearScreenshot()" style="display:block;margin:8px auto 0;background:transparent;border:none;color:var(--red);font-size:.78rem;cursor:pointer;font-family:'Inter',sans-serif">✕ Remove</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:9px;margin-top:6px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('screenshot-modal')">Cancel</button>
+      <button class="btn btn-green" style="flex:1" onclick="submitScreenshot()">✓ Submit Proof</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSACTION HISTORY MODAL -->
+<div class="ov" id="txn-modal">
+  <div class="modal" style="max-width:600px">
+    <div class="mhead"><h3>📋 Transaction History</h3><button class="mx" onclick="closeModal('txn-modal')">✕</button></div>
+    <div id="txn-lease-select" style="margin-bottom:14px;display:none">
+      <div class="fg"><label>Select Tenant / Lease</label><select id="txn-lease-id" onchange="loadTxnHistory()"><option value="">— select —</option></select></div>
+    </div>
+    <div id="txn-list"><div class="empty"><div class="ei">📋</div><p>No transactions yet.</p></div></div>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="ov" id="profile-modal">
+  <div class="modal" style="max-width:480px">
+    <div class="mhead"><h3 id="profile-modal-title">✏️ Edit Profile</h3><button class="mx" onclick="closeModal('profile-modal')">✕</button></div>
+    <div class="fg"><label>Full Name *</label><input type="text" id="prof-name" placeholder="Your name"/></div>
+    <div class="fg"><label>Phone</label><input type="text" id="prof-phone" placeholder="+91 9876543210"/></div>
+    <div class="fg"><label>Email</label><input type="email" id="prof-email" placeholder="you@email.com" disabled style="opacity:.55;cursor:not-allowed"/></div>
+    <div id="prof-pw-section">
+      <div class="divider"></div>
+      <p style="font-size:.7rem;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:11px">Change Password <span style="font-weight:400;text-transform:none">(leave blank to keep current)</span></p>
+      <div class="fg"><label>Current Password</label><input type="password" id="prof-cur-pw" placeholder="Current password"/></div>
+      <div class="frow">
+        <div class="fg"><label>New Password</label><input type="password" id="prof-new-pw" placeholder="New password"/></div>
+        <div class="fg"><label>Confirm New</label><input type="password" id="prof-confirm-pw" placeholder="Confirm new password"/></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:9px;margin-top:6px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('profile-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveProfile()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREENSHOT VIEWER MODAL -->
+<div class="ov" id="ss-view-modal">
+  <div class="modal" style="max-width:500px;text-align:center">
+    <div class="mhead"><h3>Payment Screenshot</h3><button class="mx" onclick="closeModal('ss-view-modal')">✕</button></div>
+    <img id="ss-view-img" style="max-width:100%;border-radius:var(--r);border:1px solid var(--border);"/>
+    <div id="ss-view-meta" style="margin-top:12px;font-size:.82rem;color:var(--ink3);"></div>
+  </div>
+</div>
+<script>
+// ═══════════════════════════════════════════════════════════
+//  CONFIG — change this if your server runs on a different
+//  host or port (e.g. for LAN access change localhost to
+//  your machine's IP address like 192.168.1.5)
+// ═══════════════════════════════════════════════════════════
+const API = 'http://localhost:3001/api';
+
+// ── UTILITIES ──
+function gid(id){return document.getElementById(id);}
+const fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+function ord(n){return n+(n===1?'st':n===2?'nd':n===3?'rd':'th');}
+function daysLeft(d){const t=new Date(),due=new Date(t.getFullYear(),t.getMonth(),d);if(due<=t)due.setMonth(due.getMonth()+1);return Math.ceil((due-t)/86400000);}
+function greet(){const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening';}
+function toast(msg,type='info'){const t=gid('toast');t.textContent=msg;t.className='show '+(type||'');clearTimeout(window._tt);window._tt=setTimeout(()=>t.className='',3500);}
+function openModal(id){gid(id).classList.add('open');}
+function closeModal(id){gid(id).classList.remove('open');}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));gid(id).classList.add('active');}
+
+// ── SESSION (JWT stored in sessionStorage) ──
+let session=JSON.parse(sessionStorage.getItem('pe_s')||'null');
+let token=sessionStorage.getItem('pe_t')||null;
+function saveSession(u,tk){session=u;token=tk;sessionStorage.setItem('pe_s',JSON.stringify(u));sessionStorage.setItem('pe_t',tk);}
+function clearSession(){session=null;token=null;sessionStorage.removeItem('pe_s');sessionStorage.removeItem('pe_t');}
+
+// ── API HELPER ──
+async function api(path,opts={}){
+  const headers={'Content-Type':'application/json',...(opts.headers||{})};
+  if(token) headers['Authorization']='Bearer '+token;
+  let res;
+  try{
+    res=await fetch(API+path,{...opts,headers});
+  }catch(e){
+    toast('Cannot reach server. Make sure python app.py is running on port 3001.','err');
+    throw e;
+  }
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok){
+    const msg=data.error||data.msg||'Server error '+res.status;
+    toast(msg,'err');
+    throw new Error(msg);
+  }
+  return data;
+}
+
+// ── AUTH HELPERS ──
+let currentRole='owner';
+function setRole(r){currentRole=r;document.querySelectorAll('.rtab').forEach((t,i)=>t.classList.toggle('on',(i===0&&r==='owner')||(i===1&&r==='tenant')));}
+function showReg(){gid('login-form').style.display='none';gid('reg-form').style.display='';}
+function showLogin(){gid('reg-form').style.display='none';gid('login-form').style.display='';}
+
+async function doRegister(){
+  const name=gid('r-name').value.trim(),
+        countryCode=gid('r-country').value,
+        phoneRaw=gid('r-phone').value.trim(),
+        email=gid('r-email').value.trim().toLowerCase(),
+        pw=gid('r-pass').value;
+  if(!name||!email||!pw){toast('Fill all required fields','err');return;}
+  if(pw.length<6){toast('Password must be at least 6 characters','err');return;}
+  try{
+    const data=await api('/'+currentRole+'/register',{method:'POST',body:JSON.stringify({name,email,phone:phoneRaw,country_code:countryCode,password:pw})});
+    saveSession({...data.user,role:currentRole},data.token);
+    toast('Welcome to PropEase! 🎉','ok');
+    afterLogin();
+  }catch(e){}
+}
+
+async function doLogin(){
+  const email=gid('l-email').value.trim().toLowerCase(),pw=gid('l-pass').value;
+  if(!email||!pw){toast('Enter email and password','err');return;}
+  try{
+    const data=await api('/'+currentRole+'/login',{method:'POST',body:JSON.stringify({email,password:pw})});
+    saveSession({...data.user,role:currentRole},data.token);
+    toast('Welcome back, '+data.user.name+'!','ok');
+    afterLogin();
+  }catch(e){}
+}
+
+function afterLogin(){
+  if(session.role==='owner'){showPage('owner-page');renderOwner();}
+  else{showPage('tenant-page');renderTenant();}
+}
+
+function logout(){
+  clearSession();
+  showPage('auth-page');
+  gid('login-form').style.display='';
+  gid('reg-form').style.display='none';
+  gid('l-email').value='';gid('l-pass').value='';
+  toast('Signed out');
+}
+
+window.addEventListener('DOMContentLoaded',()=>{if(session&&token)afterLogin();});
+
+// ── NOTIFICATIONS ──
+async function refreshDot(){
+  if(!session)return;
+  try{
+    const rows=await api('/notifications');
+    const u=rows.filter(n=>!n.is_read).length;
+    const d=gid(session.role==='owner'?'o-ndot':'t-ndot');
+    if(d)d.style.display=u?'block':'none';
+  }catch(e){}
+}
+
+async function openNotifs(){
+  try{
+    const rows=await api('/notifications');
+    gid('notif-list').innerHTML=rows.length
+      ?rows.map(n=>'<div class="nitem '+(n.is_read?'':'unread')+'"><div class="nmsg">'+n.message+'</div><div class="ntime">'+new Date(n.created_at).toLocaleString('en-IN')+'</div></div>').join('')
+      :'<div class="empty"><div class="ei">🔔</div><p>No notifications yet</p></div>';
+    await api('/notifications/read-all',{method:'PUT'});
+    refreshDot();
+  }catch(e){}
+  openModal('notif-modal');
+}
+
+// ═══════════════════════════════════════════════════
+//  OWNER
+// ═══════════════════════════════════════════════════
+async function renderOwner(){
+  gid('o-nav-name').textContent='👤 '+session.name;
+  gid('o-greeting').textContent=greet()+', '+session.name+'!';
+  try{
+    const [leases,props,tenants]=await Promise.all([
+      api('/leases'),
+      api('/properties'),
+      api('/owner/tenants')
+    ]);
+    const paid=leases.filter(l=>l.rent_status==='paid').length;
+    const collected=leases.filter(l=>l.rent_status==='paid').reduce((s,l)=>s+Number(l.rent_amount||0),0);
+    const totalRent=leases.reduce((s,l)=>s+Number(l.rent_amount||0),0);
+    gid('o-stats').innerHTML=`
+      <div class="stat s1"><div class="stat-top"><div class="stat-ico">🏘</div><span class="stat-badge up">Active</span></div><div class="sl">Properties</div><div class="sv">${props.length}</div><div class="ss">Total added</div></div>
+      <div class="stat s2"><div class="stat-top"><div class="stat-ico">👥</div><span class="stat-badge up">Linked</span></div><div class="sl">Tenants</div><div class="sv">${tenants.length}</div><div class="ss">Across properties</div></div>
+      <div class="stat s3"><div class="stat-top"><div class="stat-ico">✅</div><span class="stat-badge up">${fmt(collected)}</span></div><div class="sl">Rent Paid</div><div class="sv">${paid}</div><div class="ss">This cycle</div></div>
+      <div class="stat s4"><div class="stat-top"><div class="stat-ico">⏳</div><span class="stat-badge ${leases.length-paid>0?'dn':'up'}">${fmt(totalRent-collected)}</span></div><div class="sl">Pending</div><div class="sv">${leases.length-paid}</div><div class="ss">Awaiting</div></div>`;
+    const alerts=leases.filter(l=>l.rent_status==='unpaid'&&daysLeft(l.rent_due_day)<=3);
+    gid('o-alerts').innerHTML=alerts.map(l=>{
+      const d=daysLeft(l.rent_due_day);
+      return`<div class="alert-bar warn">⚠ <strong>${l.tenant_name||'Tenant'}</strong> · ${l.flat_number||''} — rent due in ${d} day${d!==1?'s':''}<button class="ax" onclick="this.parentElement.remove()">✕</button></div>`;
+    }).join('');
+    window._ownerLeases=leases;
+    window._ownerProps=props;
+    window._ownerTenants=tenants;
+    renderProps(props);
+    renderLeases(leases);
+    refreshDot();
+  }catch(e){toast('Failed to load dashboard','err');}
+}
+
+function renderProps(props){
+  const el=gid('o-props');
+  if(!props.length){el.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="ei">🏘</div><p>No properties yet.<br>Click <strong>+ Add Property</strong> to begin.</p></div>`;return;}
+  el.innerHTML=props.map(p=>`<div class="pcard">
+    <div class="pc-tag">Property</div>
+    <div class="pc-flat">${p.flat_number}</div>
+    <div class="pc-sub">${p.block_floor||'No floor info'}</div>
+    ${p.address?`<div class="pc-row"><span class="pk">Address</span><span class="pv">${p.address}</span></div>`:''}
+    <div class="pc-row"><span class="pk">Units</span><span class="pv">${p.total_units||1}</span></div>
+    ${p.description?`<div class="pc-row" style="flex-direction:column;gap:2px"><span class="pk">Notes</span><span style="font-size:.78rem;color:var(--ink2)">${p.description}</span></div>`:''}
+    <div class="pc-div"></div>
+    <div class="pc-acts">
+      <button class="btn btn-ghost btn-sm" style="flex:1" onclick="openEditProp(${p.id})">Edit</button>
+      <button class="ibtn del" onclick="deleteProp(${p.id})">🗑</button>
+    </div></div>`).join('');
+}
+
+function renderLeases(leases){
+  const tbody=gid('o-leases');
+  if(!leases.length){tbody.innerHTML=`<tr><td colspan="8"><div class="empty"><div class="ei">📄</div><p>No leases yet.<br>Link a tenant then click <strong>+ Create Lease</strong>.</p></div></td></tr>`;return;}
+  tbody.innerHTML=leases.map(l=>{
+    const d=daysLeft(l.rent_due_day),soon=l.rent_status==='unpaid'&&d<=3;
+    return`<tr>
+      <td><div style="font-weight:600">${l.tenant_name||'—'}</div><div style="font-size:.72rem;color:var(--ink4);margin-top:1px">${l.tenant_phone||''}</div></td>
+      <td><div style="font-weight:600">${l.flat_number||'—'}</div><div style="font-size:.72rem;color:var(--ink4);margin-top:1px">${l.block_floor||''}</div></td>
+      <td><span class="chip">${l.move_in_date||'—'}</span></td>
+      <td><strong style="color:var(--blue)">${fmt(l.rent_amount)}</strong></td>
+      <td>${fmt(l.security_deposit)}<br><span style="font-size:.68rem;font-weight:600;color:${l.deposit_paid?'var(--green)':'var(--red)'}">${l.deposit_paid?'✓ Paid':'✗ Pending'}</span></td>
+      <td><span class="badge ${l.rent_status}">${l.rent_status==='paid'?'✓ Paid':'✗ Unpaid'}</span></td>
+      <td style="color:${soon?'var(--red)':'var(--ink3)'}"><span style="font-weight:600">${ord(l.rent_due_day)}</span><br><span style="font-size:.7rem">${soon?'⚠ Due soon!':d+' days left'}</span></td>
+      <td><div class="ibtns">
+        ${l.tenant_phone?`<a class="ibtn call" href="tel:${l.tenant_phone}">📞</a><a class="ibtn wa" href="https://wa.me/${(l.tenant_phone||'').replace(/\D/g,'')}" target="_blank">💬</a>`:''}
+        <button class="ibtn money" onclick="openMarkPaid(${l.id})">💰</button>
+        <button class="ibtn" onclick="openLeaseDoc(${l.id})" style="background:var(--blue-bg);color:var(--blue);border:none" title="Lease Document">📄</button>
+        <button class="ibtn del" onclick="delLease(${l.id})">🗑</button>
+      </div></td></tr>`;
+  }).join('');
+}
+
+// ── PROPERTIES ──
+let editPropId=null;
+function openAddProp(){editPropId=null;gid('prop-modal-title').textContent='Add Property';['p-flat','p-block','p-addr','p-desc'].forEach(id=>gid(id).value='');gid('p-units').value=1;openModal('prop-modal');}
+async function openEditProp(id){
+  const p=(window._ownerProps||[]).find(x=>x.id===id);
+  if(!p)return;
+  editPropId=id;
+  gid('prop-modal-title').textContent='Edit Property';
+  gid('p-flat').value=p.flat_number;gid('p-block').value=p.block_floor||'';gid('p-addr').value=p.address||'';gid('p-units').value=p.total_units||1;gid('p-desc').value=p.description||'';
+  openModal('prop-modal');
+}
+async function saveProp(){
+  const flat=gid('p-flat').value.trim();
+  if(!flat){toast('Flat number required','err');return;}
+  const data={flat_number:flat,block_floor:gid('p-block').value.trim(),address:gid('p-addr').value.trim(),total_units:parseInt(gid('p-units').value)||1,description:gid('p-desc').value.trim()};
+  try{
+    if(editPropId) await api('/properties/'+editPropId,{method:'PUT',body:JSON.stringify(data)});
+    else await api('/properties',{method:'POST',body:JSON.stringify(data)});
+    toast('Property saved','ok');closeModal('prop-modal');renderOwner();
+  }catch(e){}
+}
+async function deleteProp(id){
+  if(!confirm('Delete this property? This cannot be undone.'))return;
+  try{await api('/properties/'+id,{method:'DELETE'});toast('Deleted','ok');renderOwner();}catch(e){}
+}
+
+// ── LINK TENANT ──
+function openLinkTenant(){gid('lt-code').value='';gid('lt-preview').style.display='none';openModal('link-modal');}
+async function doLinkTenant(){
+  const code=gid('lt-code').value.trim().toUpperCase();
+  if(!code){toast('Enter the invite code','err');return;}
+  try{
+    const data=await api('/owner/link-tenant',{method:'POST',body:JSON.stringify({invite_code:code})});
+    const t=data.tenant;
+    const prev=gid('lt-preview');prev.style.display='block';
+    prev.innerHTML='✅ Linked: <strong>'+t.name+'</strong> · '+t.email+(t.phone?' · '+t.phone:'');
+    toast('Tenant linked!','ok');renderOwner();
+  }catch(e){}
+}
+
+// ── LEASES ──
+async function openCreateLease(){
+  try{
+    const [ts,ps]=await Promise.all([api('/owner/tenants'),api('/properties')]);
+    gid('cl-tenant').innerHTML='<option value="">— select —</option>'+ts.map(t=>'<option value="'+t.id+'">'+t.name+' ('+t.email+')</option>').join('');
+    gid('cl-prop').innerHTML='<option value="">— select —</option>'+ps.map(p=>'<option value="'+p.id+'">'+p.flat_number+' '+(p.block_floor||'')+'</option>').join('');
+    gid('cl-movein').value=new Date().toISOString().split('T')[0];gid('cl-dueday').value=5;gid('cl-rent').value='';gid('cl-dep').value='';
+    clearLeaseDoc();openModal('lease-modal');
+  }catch(e){/* error already toasted by api() */}
+}
+async function saveLease(){
+  const tid=parseInt(gid('cl-tenant').value),pid=parseInt(gid('cl-prop').value),rent=gid('cl-rent').value,movein=gid('cl-movein').value;
+  if(!tid||!pid||!rent||!movein){toast('Fill all required fields','err');return;}
+  try{
+    await api('/leases',{method:'POST',body:JSON.stringify({
+      tenant_id:tid,property_id:pid,rent_amount:parseFloat(rent),
+      security_deposit:parseFloat(gid('cl-dep').value)||0,
+      deposit_paid:gid('cl-dep-status').value==='paid',
+      move_in_date:movein,rent_due_day:parseInt(gid('cl-dueday').value)||5,
+      rent_status:gid('cl-rent-status').value,
+      lease_document:window._leaseDocData||null,lease_doc_name:window._leaseDocName||null
+    })});
+    toast('Lease created','ok');closeModal('lease-modal');clearLeaseDoc();renderOwner();
+  }catch(e){}
+}
+
+function openMarkPaid(lid){
+  const l=(window._ownerLeases||[]).find(x=>x.id===lid);if(!l)return;
+  gid('markpaid-body').innerHTML=`
+    <div class="ctx-row"><div class="ctx-ico">👤</div><div><div class="ctx-name">${l.tenant_name||'—'}</div><div class="ctx-sub">Rent: <strong>${fmt(l.rent_amount)}</strong> · <span class="badge ${l.rent_status}">${l.rent_status}</span></div></div></div>
+    <p style="font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink4);margin-bottom:9px">Rent</p>
+    <div style="display:flex;gap:9px;margin-bottom:16px">
+      <button class="btn btn-green" style="flex:1" onclick="setRentStatus(${lid},'paid')">✓ Mark Paid</button>
+      <button class="btn btn-red" style="flex:1" onclick="setRentStatus(${lid},'unpaid')">✗ Mark Unpaid</button>
+    </div>
+    <div class="divider"></div>
+    <p style="font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink4);margin:13px 0 9px">Security Deposit</p>
+    <div style="display:flex;gap:9px">
+      <button class="btn btn-green" style="flex:1" onclick="setDeposit(${lid},true)">✓ Deposit Paid</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="setDeposit(${lid},false)">✗ Pending</button>
+    </div>`;
+  openModal('markpaid-modal');
+}
+async function setRentStatus(id,status){
+  try{
+    await api('/leases/'+id+'/status',{method:'PUT',body:JSON.stringify({status})});
+    closeModal('markpaid-modal');toast('Updated','ok');renderOwner();
+  }catch(e){}
+}
+async function setDeposit(id,val){
+  try{
+    await api('/leases/'+id+'/deposit',{method:'PUT',body:JSON.stringify({deposit_paid:val})});
+    closeModal('markpaid-modal');toast('Deposit updated','ok');renderOwner();
+  }catch(e){}
+}
+async function delLease(id){
+  if(!confirm('Remove this lease?'))return;
+  try{await api('/leases/'+id,{method:'DELETE'});toast('Removed','ok');renderOwner();}catch(e){}
+}
+
+// ── LEASE DOCUMENT (owner) ──
+let _leaseDocData=null,_leaseDocName=null;
+window._leaseDocData=null;window._leaseDocName=null;
+
+function previewLeaseDoc(input){
+  const file=input.files[0];if(!file)return;
+  if(file.size>10*1024*1024){toast('File too large — max 10MB','err');return;}
+  const reader=new FileReader();
+  reader.onload=function(e){
+    window._leaseDocData=e.target.result;window._leaseDocName=file.name;
+    gid('cl-doc-name').textContent=file.name;
+    gid('cl-doc-preview').style.display='flex';gid('cl-doc-drop').style.display='none';
+  };reader.readAsDataURL(file);
+}
+function clearLeaseDoc(){
+  window._leaseDocData=null;window._leaseDocName=null;
+  const fi=gid('cl-doc-file');if(fi)fi.value='';
+  const pr=gid('cl-doc-preview');if(pr)pr.style.display='none';
+  const dr=gid('cl-doc-drop');if(dr)dr.style.display='block';
+}
+
+async function openLeaseDoc(leaseId){
+  const l=(window._ownerLeases||[]).find(x=>x.id===leaseId);if(!l)return;
+  gid('leasedoc-title').textContent='📄 Lease Document — '+(l.tenant_name||'')+(l.flat_number?' · '+l.flat_number:'');
+  let html='';
+  if(l.lease_document){
+    const isPdf=l.lease_document.startsWith('data:application/pdf');
+    html+='<div style="background:var(--green-bg);border:1px solid var(--green-bd);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">'
+      +'<div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.4rem">'+(isPdf?'📕':'🖼')+'</span>'
+      +'<div><div style="font-weight:700;font-size:.875rem;color:var(--green)">'+(l.lease_doc_name||'Lease Agreement')+'</div>'
+      +'<div style="font-size:.72rem;color:#1a7a56;margin-top:2px">Attached document</div></div></div>'
+      +'<button class="btn btn-primary btn-sm" onclick="downloadLeaseDoc('+leaseId+')">⬇ View</button>'
+      +'</div>';
+    if(!isPdf) html+='<img src="'+l.lease_document+'" style="width:100%;border-radius:var(--r);border:1px solid var(--border);margin-bottom:14px"/>';
+  }else{
+    html+='<div class="hint" style="margin-bottom:14px">No document attached yet. Upload one below.</div>';
+  }
+  html+='<div class="divider"></div>'
+    +'<p style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink4);margin:12px 0 8px">'+(l.lease_document?'Replace Document':'Upload Document')+'</p>'
+    +'<div id="ld-drop" onclick="gid(\'ld-file\').click()" style="border:2px dashed var(--border);border-radius:var(--r);padding:18px;text-align:center;cursor:pointer;background:var(--bg)">'
+    +'<div style="font-size:1.5rem;margin-bottom:4px">📎</div>'
+    +'<div style="font-size:.82rem;color:var(--ink3);font-weight:500">Click to select file</div>'
+    +'<div style="font-size:.72rem;color:var(--ink4);margin-top:3px">PDF, JPG, PNG — max 10MB</div>'
+    +'</div>'
+    +'<input type="file" id="ld-file" accept=".pdf,image/*" style="display:none" onchange="prepLeaseDocUpload(this,'+leaseId+')"/>'
+    +'<div id="ld-preview" style="display:none;margin-top:8px;padding:10px 13px;background:var(--green-bg);border:1px solid var(--green-bd);border-radius:var(--r);align-items:center;justify-content:space-between;gap:8px">'
+    +'<span id="ld-fname" style="font-size:.82rem;font-weight:600;color:var(--green)"></span>'
+    +'<button id="ld-submit" class="btn btn-primary btn-sm" onclick="submitLeaseDoc('+leaseId+')">✓ Save Document</button>'
+    +'</div>';
+  gid('leasedoc-body').innerHTML=html;
+  window._ldData=null;window._ldName=null;
+  openModal('leasedoc-modal');
+}
+function prepLeaseDocUpload(input,leaseId){
+  const file=input.files[0];if(!file)return;
+  if(file.size>10*1024*1024){toast('File too large — max 10MB','err');return;}
+  const reader=new FileReader();
+  reader.onload=function(e){
+    window._ldData=e.target.result;window._ldName=file.name;
+    gid('ld-fname').textContent='📎 '+file.name;gid('ld-preview').style.display='flex';
+  };reader.readAsDataURL(file);
+}
+async function submitLeaseDoc(leaseId){
+  if(!window._ldData){toast('Select a file first','err');return;}
+  try{
+    await api('/leases/'+leaseId+'/document',{method:'PUT',body:JSON.stringify({lease_document:window._ldData,lease_doc_name:window._ldName})});
+    toast('Document saved!','ok');closeModal('leasedoc-modal');renderOwner();
+  }catch(e){}
+}
+function downloadLeaseDoc(leaseId){
+  const l=(window._ownerLeases||[]).concat(window._tenantLease?[window._tenantLease]:[]).find(x=>x.id===leaseId);
+  if(!l||!l.lease_document){toast('No document available','err');return;}
+  if(l.lease_document.startsWith('data:application/pdf')){
+    const w=window.open();w.document.write('<iframe src="'+l.lease_document+'" style="width:100%;height:100vh;border:none"></iframe>');
+  }else{
+    const a=document.createElement('a');a.href=l.lease_document;a.download=l.lease_doc_name||'lease_document';a.click();
+  }
+}
+
+// ── PAYMENT DETAILS (owner) ──
+function addUpiRow(val,lbl){
+  const wrap=gid('upi-rows');
+  const row=document.createElement('div');row.className='upi-row';
+  const inp1=document.createElement('input');inp1.type='text';inp1.className='upi-inp';inp1.placeholder='yourname@upi';inp1.value=val||'';
+  const inp2=document.createElement('input');inp2.type='text';inp2.className='upi-inp lbl';inp2.placeholder='Label (PhonePe…)';inp2.value=lbl||'';
+  const btn=document.createElement('button');btn.className='del-upi';btn.textContent='✕';
+  btn.onclick=function(){wrap.removeChild(row);};
+  row.appendChild(inp1);row.appendChild(inp2);row.appendChild(btn);
+  wrap.appendChild(row);
+}
+function openPaymentDetails(){
+  gid('upi-rows').innerHTML='';
+  addUpiRow('','');
+  gid('pi-bank').value='';gid('pi-acc').value='';gid('pi-ifsc').value='';
+  openModal('payinfo-modal');
+}
+async function savePaymentInfo(){
+  const rows=gid('upi-rows').querySelectorAll('.upi-row');
+  const upi_ids=[];
+  rows.forEach(function(row){
+    const inputs=row.querySelectorAll('input');
+    const id=inputs[0].value.trim(),label=inputs[1].value.trim();
+    if(id)upi_ids.push({id,label});
+  });
+  try{
+    await api('/owner/profile',{method:'PUT',body:JSON.stringify({
+      name:session.name,phone:session.phone||'',
+      upi_id:upi_ids.length?upi_ids[0].id:'',
+      bank_name:gid('pi-bank').value.trim(),
+      bank_acc:gid('pi-acc').value.trim(),
+      bank_ifsc:gid('pi-ifsc').value.trim()
+    })});
+    toast('Payment details saved','ok');closeModal('payinfo-modal');
+  }catch(e){}
+}
+
+// ── OWNER TXN HISTORY ──
+async function openOwnerTxnHistory(){
+  const leases=window._ownerLeases||[];
+  if(!leases.length){
+    gid('txn-lease-select').style.display='none';
+    gid('txn-list').innerHTML='<div class="empty"><div class="ei">📋</div><p>No leases found.</p></div>';
+    openModal('txn-modal');return;
+  }
+  const sel=gid('txn-lease-id');
+  sel.innerHTML='<option value="">— select —</option>'+leases.map(l=>'<option value="'+l.id+'">'+l.tenant_name+' · '+l.flat_number+'</option>').join('');
+  gid('txn-lease-select').style.display='block';
+  gid('txn-list').innerHTML='<div class="empty"><div class="ei">📋</div><p>Select a tenant above.</p></div>';
+  openModal('txn-modal');
+}
+async function loadTxnHistory(){
+  const lid=parseInt(gid('txn-lease-id').value);
+  if(!lid){gid('txn-list').innerHTML='<div class="empty"><div class="ei">📋</div><p>Select a tenant above.</p></div>';return;}
+  await renderTxnList(lid);
+}
+
+// ═══════════════════════════════════════════════════
+//  TENANT
+// ═══════════════════════════════════════════════════
+async function renderTenant(){
+  gid('t-nav-name').textContent='👤 '+session.name;
+  try{
+    const data=await api('/tenant/dashboard');
+    const lease=data.lease;
+    const inviteCode=data.invite_code||'—';
+    window._tenantLease=lease;
+
+    gid('t-welcome').textContent=greet()+', '+session.name+'!';
+    gid('t-sub').textContent=lease?(lease.flat_number+' · '+(lease.block_floor||'')):'No active lease yet';
+
+    const al=gid('t-alerts');
+    if(lease&&lease.rent_status==='unpaid'){
+      const d=daysLeft(lease.rent_due_day);
+      al.innerHTML=d<=5?'<div class="alert-bar '+(d<=0?'warn':'due')+'">'+(d<=0?'🔴 Rent is OVERDUE!':'⏰ Rent due in '+d+' day'+(d!==1?'s':'')+'!')+' — '+fmt(lease.rent_amount)+'<button class="ax" onclick="this.parentElement.remove()">✕</button></div>':'';
+    }else al.innerHTML='';
+
+    let html='<div class="invite-box"><div><div class="inv-code">'+inviteCode+'</div><div class="inv-label">Your invite code — share with your owner</div></div><button class="copy-btn" onclick="copyCode(\''+inviteCode+'\')">📋 Copy</button></div>';
+
+    if(!lease){
+      html+='<div class="no-lease-box"><div class="nl-icon">⏳</div><p>Your owner hasn\'t set up your lease yet.<br>Share your <strong>Invite Code</strong> above and ask them to create your lease.</p></div>';
+    }else{
+      html+='<div class="icard"><h4>🏠 Flat Details</h4><div class="igrid">'
+        +'<div class="iitem"><div class="il">Flat</div><div class="iv">'+(lease.flat_number||'—')+'</div></div>'
+        +'<div class="iitem"><div class="il">Floor/Block</div><div class="iv">'+(lease.block_floor||'—')+'</div></div>'
+        +'<div class="iitem"><div class="il">Move-in</div><div class="iv">'+(lease.move_in_date||'—')+'</div></div>'
+        +'<div class="iitem"><div class="il">Monthly Rent</div><div class="iv" style="color:var(--blue)">'+fmt(lease.rent_amount)+'</div></div>'
+        +'<div class="iitem"><div class="il">Deposit</div><div class="iv">'+fmt(lease.security_deposit)+'</div></div>'
+        +'<div class="iitem"><div class="il">Deposit Status</div><div class="iv" style="color:'+(lease.deposit_paid?'var(--green)':'var(--red)')+'\">'+(lease.deposit_paid?'✓ Paid':'✗ Pending')+'</div></div>'
+        +(lease.flat_desc?'<div class="iitem" style="grid-column:1/-1"><div class="il">Description</div><div class="iv" style="font-weight:500;color:var(--ink2)">'+lease.flat_desc+'</div></div>':'')
+        +'</div></div>';
+
+      if(lease.rent_status==='paid'){
+        html+='<div class="rent-card paid-c"><h4 style="color:var(--green)">✅ Rent Paid</h4><p style="font-size:.845rem;color:#1a7a56;margin-top:4px">'+fmt(lease.rent_amount)+' paid. Next due on the <strong>'+ord(lease.rent_due_day)+'</strong> of next month.</p></div>';
+      }else{
+        const d=daysLeft(lease.rent_due_day);
+        html+='<div class="rent-card unpaid-c"><h4 style="color:var(--amber)">💰 Rent Due — '+fmt(lease.rent_amount)+'</h4><p style="font-size:.845rem;color:var(--amber);margin-top:4px">Due on the <strong>'+ord(lease.rent_due_day)+'</strong> · '+d+' day'+(d!==1?'s':'')+' left</p>'
+          +'<div style="margin-top:14px">'
+          +'<div style="background:var(--blue-bg);border:1px solid var(--blue-bd);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;font-size:.82rem;color:#2a4db8;line-height:1.6;">ℹ️ <strong>How to pay:</strong> Tap below to view your owner\'s payment details, then upload your payment screenshot as proof.</div>'
+          +'<div class="pay-opts">'
+          +'<div class="payopt" onclick="openPayModal(\'upi\','+lease.id+','+lease.rent_amount+')"><div class="poi">📱</div><div class="pol">Pay via UPI</div><div class="pos">Copy ID & pay in any app</div></div>'
+          +'<div class="payopt" onclick="openPayModal(\'bank\','+lease.id+','+lease.rent_amount+')"><div class="poi">🏦</div><div class="pol">Bank Transfer</div><div class="pos">NEFT · IMPS · RTGS</div></div>'
+          +'</div>'
+          +'<button class="btn btn-primary btn-full" style="margin-top:10px" onclick="openScreenshotUpload('+lease.id+','+lease.rent_amount+')">📎 Submit Payment with Screenshot</button>'
+          +'</div></div>';
+      }
+
+      html+='<div class="icard"><h4>📞 Contact Owner</h4>'
+        +'<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0">'
+        +'<div><div style="font-weight:600">'+(lease.owner_name||'—')+'</div><div style="font-size:.78rem;color:var(--ink4);margin-top:1px">'+(lease.owner_phone||'No phone saved')+'</div></div>'
+        +'<div class="ibtns">'+(lease.owner_phone?'<a class="ibtn call" href="tel:'+lease.owner_phone+'">📞</a><a class="ibtn wa" href="https://wa.me/'+(lease.owner_phone||'').replace(/\D/g,'')+'" target="_blank">💬</a>':'<span style="font-size:.78rem;color:var(--ink4)">No contact</span>')+'</div>'
+        +'</div></div>';
+
+      if(lease.lease_document){
+        html+='<div class="icard"><h4>📄 Lease Document</h4>'
+          +'<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0">'
+          +'<div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.4rem">📎</span>'
+          +'<div><div style="font-weight:600;font-size:.875rem">'+(lease.lease_doc_name||'Lease Agreement')+'</div>'
+          +'<div style="font-size:.72rem;color:var(--ink4);margin-top:1px">Attached by owner</div></div></div>'
+          +'<button class="btn btn-primary btn-sm" onclick="downloadLeaseDoc('+lease.id+')">⬇ View / Download</button>'
+          +'</div></div>';
+      }else{
+        html+='<div class="icard"><h4>📄 Lease Document</h4><div style="font-size:.82rem;color:var(--ink4);padding:6px 0">No lease document attached yet.</div></div>';
+      }
+    }
+    gid('t-dash-body').innerHTML=html;
+    refreshDot();
+  }catch(e){toast('Failed to load dashboard','err');}
+}
+
+function copyCode(code){
+  if(!code)return;
+  navigator.clipboard.writeText(code).then(()=>toast('Copied!','info')).catch(()=>prompt('Copy your code:',code));
+}
+
+// ── PAY MODAL (shows owner details — tenant copies & pays manually) ──
+async function openPayModal(type,leaseId,amount){
+  const lease=window._tenantLease;
+  gid('pay-title').textContent=type==='upi'?'Pay via UPI':'Bank Transfer';
+  let html='<div class="amt-display"><div class="al">Amount Due</div><div class="av">'+fmt(amount)+'</div></div>';
+
+  if(type==='upi'){
+    const upiId=lease&&lease.upi_id?lease.upi_id:null;
+    if(!upiId){
+      html+='<div style="background:var(--red-bg);border:1px solid var(--red-bd);border-radius:var(--r);padding:14px 16px;color:var(--red);font-size:.845rem;font-weight:500;margin:12px 0">Owner has not added any UPI ID yet. Contact them directly.</div>';
+    }else{
+      html+='<div class="upi-entry"><div class="upi-entry-left"><div class="upi-lbl">UPI ID</div><div class="upi-val">'+upiId+'</div></div>'
+        +'<button onclick="copyCode(\''+upiId+'\')" style="background:var(--blue);border:none;color:#fff;padding:7px 14px;border-radius:7px;font-family:\'Inter\',sans-serif;font-weight:600;font-size:.78rem;cursor:pointer;white-space:nowrap;flex-shrink:0">📋 Copy</button></div>';
+    }
+  }else{
+    html+='<div class="bank-box">';
+    if(lease&&lease.bank_acc){
+      html+='<div class="brow"><span>Account Name</span><span>'+(lease.owner_name||'—')+'</span></div>'
+        +'<div class="brow"><span>Account Number</span><span>'+(lease.bank_acc||'—')+'</span></div>'
+        +'<div class="brow"><span>IFSC</span><span>'+(lease.bank_ifsc||'—')+'</span></div>'
+        +'<div class="brow"><span>Bank</span><span>'+(lease.bank_name||'—')+'</span></div>'
+        +'<div class="brow"><span>Reference</span><span>Rent – '+(lease.flat_number||'')+'</span></div>';
+    }else{
+      html+='<div style="padding:10px;font-size:.845rem;color:var(--red);font-weight:500">Owner has not added bank details yet.</div>';
+    }
+    html+='</div>';
+  }
+  html+='<div class="divider"></div>'
+    +'<p style="font-size:.82rem;color:var(--ink3);text-align:center;margin-bottom:11px">After paying, close this and tap <strong>Submit Payment with Screenshot</strong> to upload your proof.</p>'
+    +'<button class="btn btn-ghost btn-full" onclick="closeModal(\'pay-modal\')">Close — I\'ll upload screenshot now</button>';
+  gid('pay-body').innerHTML=html;
+  openModal('pay-modal');
+}
+
+// ── SCREENSHOT UPLOAD (MANDATORY — only way tenant can submit payment) ──
+let ssLeaseId=null,ssAmount=null,ssDataUrl=null;
+
+function openScreenshotUpload(leaseId,amount){
+  ssLeaseId=leaseId;ssAmount=amount;ssDataUrl=null;
+  clearScreenshot();
+  const sel=gid('ss-month');sel.innerHTML='<option value="">— Select month —</option>';
+  const now=new Date();
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  for(let i=0;i<6;i++){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    const label=months[d.getMonth()]+' '+d.getFullYear();
+    sel.innerHTML+='<option value="'+label+'"'+(i===0?' selected':'')+'>'+label+'</option>';
+  }
+  gid('ss-amount').value=amount;
+  gid('ss-method').value='upi';
+  openModal('screenshot-modal');
+}
+
+function previewScreenshot(input){
+  const file=input.files[0];if(!file)return;
+  if(!file.type.startsWith('image/')){toast('Please select an image file','err');return;}
+  if(file.size>5*1024*1024){toast('Image too large — max 5MB','err');return;}
+  const reader=new FileReader();
+  reader.onload=function(e){
+    ssDataUrl=e.target.result;
+    gid('ss-img').src=ssDataUrl;
+    gid('ss-preview').style.display='block';
+    gid('ss-drop').style.display='none';
+  };reader.readAsDataURL(file);
+}
+
+function clearScreenshot(){
+  ssDataUrl=null;gid('ss-file').value='';
+  gid('ss-preview').style.display='none';gid('ss-drop').style.display='block';
+  if(gid('ss-img'))gid('ss-img').src='';
+}
+
+async function submitScreenshot(){
+  const month=gid('ss-month').value;
+  const amount=parseFloat(gid('ss-amount').value);
+  const method=gid('ss-method').value;
+  if(!month){toast('Select the rent month','err');return;}
+  if(!amount||amount<=0){toast('Enter the amount paid','err');return;}
+  // MANDATORY screenshot check
+  if(!ssDataUrl){toast('📸 Screenshot is required — please upload your payment proof','err');return;}
+  try{
+    await api('/tenant/upload-screenshot',{method:'POST',body:JSON.stringify({
+      lease_id:ssLeaseId,amount,method,rent_month:month,screenshot:ssDataUrl
+    })});
+    toast('Payment proof submitted! ✅','ok');
+    closeModal('screenshot-modal');
+    renderTenant();
+  }catch(e){}
+}
+
+// ── TRANSACTION HISTORY ──
+async function openTxnHistory(){
+  const lease=window._tenantLease;
+  gid('txn-lease-select').style.display='none';
+  if(!lease){
+    gid('txn-list').innerHTML='<div class="empty"><div class="ei">📋</div><p>No active lease found.</p></div>';
+    openModal('txn-modal');return;
+  }
+  await renderTxnList(lease.id);
+  openModal('txn-modal');
+}
+
+async function renderTxnList(leaseId){
+  try{
+    const payments=await api('/payments/'+leaseId);
+    if(!payments.length){
+      gid('txn-list').innerHTML='<div class="empty"><div class="ei">💳</div><p>No transactions recorded yet.</p></div>';
+      return;
+    }
+    const grouped={};
+    payments.forEach(function(p){
+      const key=p.rent_month||'(Unspecified)';
+      if(!grouped[key])grouped[key]=[];
+      grouped[key].push(p);
+    });
+    let html='';
+    Object.keys(grouped).forEach(function(month){
+      html+='<div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--ink4);margin:14px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)">'+month+'</div>';
+      grouped[month].forEach(function(p){
+        const hasScreenshot=p.screenshot&&p.screenshot.length>10;
+        const dt=p.paid_at?new Date(p.paid_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+        const methodBadge={'upi':'📱 UPI','bank_transfer':'🏦 Bank','cash':'💵 Cash','other':'📄 Other'}[p.method]||p.method;
+        html+='<div style="background:var(--surf);border:1px solid var(--border);border-radius:var(--r);padding:13px 16px;margin-bottom:8px">'
+          +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
+          +'<div style="font-size:1.05rem;font-weight:700;color:var(--ink)">'+fmt(p.amount)+'</div>'
+          +'<div style="display:flex;gap:6px;align-items:center">'
+          +'<span style="font-size:.72rem;font-weight:600;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd);padding:2px 8px;border-radius:20px">'+methodBadge+'</span>'
+          +(hasScreenshot?'<button onclick="viewScreenshot(\''+p.id+'\',\''+encodeURIComponent(JSON.stringify(p))+'\')" style="font-size:.72rem;font-weight:600;background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);padding:2px 9px;border-radius:20px;cursor:pointer;font-family:\'Inter\',sans-serif">📷 Proof</button>':'')
+          +'</div></div>'
+          +'<div style="font-size:.75rem;color:var(--ink3)">'+dt+'</div>'
+          +(p.note&&p.note!=='Tenant payment'&&p.note!=='Tenant initiated payment'?'<div style="font-size:.75rem;color:var(--ink4);margin-top:3px">'+p.note+'</div>':'')
+          +'</div>';
+      });
+    });
+    gid('txn-list').innerHTML=html;
+  }catch(e){gid('txn-list').innerHTML='<div class="empty"><div class="ei">⚠️</div><p>Could not load transactions.</p></div>';}
+}
+
+function viewScreenshot(paymentId,payJson){
+  try{
+    const p=JSON.parse(decodeURIComponent(payJson));
+    if(!p||!p.screenshot){toast('Screenshot not available','err');return;}
+    gid('ss-view-img').src=p.screenshot;
+    const dt=p.paid_at?new Date(p.paid_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+    gid('ss-view-meta').innerHTML='<strong>'+fmt(p.amount)+'</strong> · '+(p.rent_month||'')+'<br>'+dt;
+    openModal('ss-view-modal');
+  }catch(e){toast('Cannot display screenshot','err');}
+}
+
+// ── EDIT PROFILE ──
+async function openEditProfile(){
+  gid('profile-modal-title').textContent = session.role==='owner' ? '✏️ Edit Owner Profile' : '✏️ Edit Tenant Profile';
+  // Pre-fill from session
+  gid('prof-name').value  = session.name  || '';
+  gid('prof-phone').value = session.phone || '';
+  gid('prof-email').value = session.email || '';
+  // Clear password fields
+  gid('prof-cur-pw').value='';gid('prof-new-pw').value='';gid('prof-confirm-pw').value='';
+  // Try to fetch fresh profile data from server
+  try{
+    const endpoint = session.role==='owner' ? '/owner/me' : '/tenant/me';
+    const data = await api(endpoint);
+    gid('prof-name').value  = data.name  || session.name  || '';
+    gid('prof-phone').value = data.phone || session.phone || '';
+    gid('prof-email').value = data.email || session.email || '';
+  }catch(e){ /* use session data as fallback */ }
+  openModal('profile-modal');
+}
+
+async function saveProfile(){
+  const name     = gid('prof-name').value.trim();
+  const phone    = gid('prof-phone').value.trim();
+  const curPw    = gid('prof-cur-pw').value;
+  const newPw    = gid('prof-new-pw').value;
+  const confirmPw= gid('prof-confirm-pw').value;
+
+  if(!name){ toast('Name is required','err'); return; }
+
+  // Password change validation
+  if(newPw || curPw){
+    if(!curPw){ toast('Enter your current password to change it','err'); return; }
+    if(!newPw){ toast('Enter a new password','err'); return; }
+    if(newPw.length < 6){ toast('New password must be at least 6 characters','err'); return; }
+    if(newPw !== confirmPw){ toast('New passwords do not match','err'); return; }
+  }
+
+  const endpoint = session.role==='owner' ? '/owner/profile' : '/tenant/profile';
+  const payload  = { name, phone, ...(newPw ? {current_password:curPw, new_password:newPw} : {}) };
+
+  try{
+    await api(endpoint, {method:'PUT', body:JSON.stringify(payload)});
+    // Update session with new name/phone
+    session.name  = name;
+    session.phone = phone;
+    sessionStorage.setItem('pe_s', JSON.stringify(session));
+    toast('Profile updated! ✅','ok');
+    closeModal('profile-modal');
+    // Refresh nav name
+    if(session.role==='owner'){ gid('o-nav-name').textContent='👤 '+name; }
+    else{ gid('t-nav-name').textContent='👤 '+name; }
+  }catch(e){}
+}
+
+// ── KEYBOARD SHORTCUTS ──
+document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.ov.open').forEach(m=>m.classList.remove('open'));});
+['l-email','l-pass'].forEach(function(id){var el=gid(id);if(el)el.addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});});
+['r-name','r-phone','r-email','r-pass'].forEach(function(id){var el=gid(id);if(el)el.addEventListener('keydown',function(e){if(e.key==='Enter')doRegister();});});
+</script>
+</body>
+</html>
